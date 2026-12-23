@@ -1,0 +1,58 @@
+{
+  "search": {
+    "nodes": [
+      { "id": "ml", "kind": "Method", "name": "machine learning", "x": 240, "y": 128 },
+      { "id": "cancer", "kind": "Medical condition", "name": "cancer", "x": 240, "y": 252 },
+      { "id": "1601.07843", "kind": "Paper", "name": "An Overview of Melanoma Detection in Dermoscopy Images Using Image Processing and Machine Learning" },
+      { "id": "1704.03801", "kind": "Paper", "name": "Ensemble classifier approach in breast cancer detection and malignancy grading- A review" },
+      { "id": "1808.07954", "kind": "Paper", "name": "From Hand-Crafted to Deep Learning-based Cancer Radiomics: Challenges and Opportunities" },
+      { "id": "1909.12475", "kind": "Paper", "name": "Hidden Stratification Causes Clinically Meaningful Failures in Machine Learning for Medical Imaging" },
+      { "id": "2010.00353", "kind": "Paper", "name": "When will the mist clear? On the Interpretability of Machine Learning for Medical Applications: a survey" },
+      { "id": "2012.05765", "kind": "Paper", "name": "Deep-CR MTLR: a Multi-Modal Approach for Cancer Survival Prediction with Competing Risks" },
+      { "id": "2212.00424", "kind": "Paper", "name": "Multi-Source Survival Domain Adaptation" },
+      { "id": "2311.11647", "kind": "Paper", "name": "Cancer-Net PCa-Data: An Open-Source Benchmark Dataset for Prostate Cancer Clinical Decision Support using Synthetic Correlated Diffusion Imaging Data" },
+      { "id": "W1528470040", "kind": "Paper", "name": "Integrated feature, neighbourhood, and model optimization for personalised modelling and knowledge discovery" },
+      { "id": "W1651586605", "kind": "Paper", "name": "Applications of machine learning in cancer prediction and prognosis." }
+    ],
+    "edges": [
+      ["1601.07843", "cancer", "STUDIES_CONDITION"], ["1601.07843", "ml", "USES_METHOD"],
+      ["1704.03801", "cancer", "STUDIES_CONDITION"], ["1704.03801", "ml", "MENTIONS"],
+      ["1808.07954", "cancer", "STUDIES_CONDITION"], ["1808.07954", "ml", "USES_METHOD"],
+      ["1909.12475", "cancer", "STUDIES_CONDITION"], ["1909.12475", "ml", "MENTIONS"],
+      ["2010.00353", "cancer", "STUDIES_CONDITION"], ["2010.00353", "ml", "MENTIONS"],
+      ["2012.05765", "cancer", "MENTIONS"], ["2012.05765", "ml", "USES_METHOD"],
+      ["2212.00424", "cancer", "STUDIES_CONDITION"], ["2212.00424", "ml", "USES_METHOD"],
+      ["2311.11647", "cancer", "MENTIONS"], ["2311.11647", "ml", "MENTIONS"],
+      ["W1528470040", "cancer", "STUDIES_CONDITION"], ["W1528470040", "ml", "MENTIONS"],
+      ["W1651586605", "cancer", "STUDIES_CONDITION"], ["W1651586605", "ml", "USES_METHOD"]
+    ]
+  },
+  "related": {
+    "nodes": [
+      { "id": "2311.11647", "kind": "Selected paper", "name": "Cancer-Net PCa-Data: An Open-Source Benchmark Dataset for Prostate Cancer Clinical Decision Support using Synthetic Correlated Diffusion Imaging Data", "x": 135, "y": 190 },
+      { "id": "a0", "kind": "Author", "name": "Hayden Gunraj", "x": 38, "y": 95 },
+      { "id": "a1", "kind": "Author", "name": "Chi-en Amy Tai", "x": 26, "y": 190 },
+      { "id": "a2", "kind": "Author", "name": "Alexander Wong", "x": 38, "y": 285 },
+      { "id": "tumor", "kind": "Medical condition", "name": "tumor", "x": 245, "y": 42 },
+      { "id": "pca", "kind": "Medical condition", "name": "pca", "x": 285, "y": 135 },
+      { "id": "cancer", "kind": "Medical condition", "name": "cancer", "x": 285, "y": 235 },
+      { "id": "ml", "kind": "Method", "name": "machine learning", "x": 245, "y": 332 },
+      { "id": "data", "kind": "Dataset", "name": "cancer-net pca-data", "x": 125, "y": 332 },
+      { "id": "W4309169095", "kind": "Paper", "name": "Comparison of machine learning to deep learning for automated annotation of Gleason patterns in whole mount prostate cancer histology", "x": 420, "y": 40 },
+      { "id": "W4285482719", "kind": "Paper", "name": "Selected Articles from This Issue", "x": 448, "y": 115 },
+      { "id": "W2623298038", "kind": "Paper", "name": "Automated diagnosis of prostate cancer in multi-parametric MRI based on multimodal convolutional neural networks", "x": 456, "y": 190 },
+      { "id": "W4379160884", "kind": "Paper", "name": "Abstract B073: Inhibiting prostate cancer by targeting the metabolic mevalonate pathway", "x": 448, "y": 265 },
+      { "id": "W4225259857", "kind": "Paper", "name": "MP53-09 MACHINE LEARNING MODELS TO PERFORM ACTIVE SURVEILLANCE ON PROSTATE CANCER", "x": 420, "y": 340 }
+    ],
+    "edges": [
+      ["a0", "2311.11647", "AUTHORED"], ["a1", "2311.11647", "AUTHORED"], ["a2", "2311.11647", "AUTHORED"],
+      ["2311.11647", "pca", "STUDIES_CONDITION"], ["2311.11647", "cancer", "MENTIONS"],
+      ["2311.11647", "tumor", "MENTIONS"], ["2311.11647", "data", "MENTIONS"], ["2311.11647", "ml", "MENTIONS"],
+      ["W2623298038", "cancer", "STUDIES_CONDITION"], ["W2623298038", "pca", "MENTIONS"],
+      ["W4285482719", "cancer", "STUDIES_CONDITION"], ["W4285482719", "tumor", "STUDIES_CONDITION"], ["W4285482719", "ml", "USES_METHOD"],
+      ["W4225259857", "cancer", "STUDIES_CONDITION"], ["W4225259857", "pca", "MENTIONS"], ["W4225259857", "ml", "USES_METHOD"],
+      ["W4309169095", "cancer", "STUDIES_CONDITION"], ["W4309169095", "tumor", "MENTIONS"], ["W4309169095", "pca", "MENTIONS"],
+      ["W4379160884", "cancer", "STUDIES_CONDITION"], ["W4379160884", "pca", "STUDIES_CONDITION"], ["W4379160884", "ml", "MENTIONS"]
+    ]
+  }
+}

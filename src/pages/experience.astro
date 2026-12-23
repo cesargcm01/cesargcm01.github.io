@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import { certifications, education, formatRange, jobs, skills } from '../data/profile';
+---
+
+<Base
+  title="Experience"
+  description="Cesar Castro's experience in data analytics and semiconductor manufacturing at Intel and TriQuint, with education and skills."
+>
+  <Fragment slot="banner">
+    <h1>Experience</h1>
+    <p class="intro">
+      Data analytics in semiconductor manufacturing and advanced packaging since 2001.
+    </p>
+  </Fragment>
+
+  {jobs.map((job) => (
+    <article id={job.id} class="entry">
+      <p class="when muted">{formatRange(job)}</p>
+      <div>
+        <h2>{job.title}</h2>
+        <p class="where">{job.company}</p>
+        <ul>
+          {job.highlights.map((item) => <li>{item}</li>)}
+        </ul>
+      </div>
+    </article>
+  ))}
+
+  <section>
+    <h2>Education</h2>
+    {education.map(({ degree, school, dates, note }) => (
+      <div class="entry">
+        <p class="when muted">{dates}</p>
+        <div>
+          <h3>{degree}</h3>
+          <p class="where">{school}</p>
+          {note && <p>{note}</p>}
+        </div>
+      </div>
+    ))}
+  </section>
+
+  <section>
+    <h2>Certifications</h2>
+    <ul>
+      {certifications.map(({ name, issuer }) => <li><strong>{name}</strong>, {issuer}</li>)}
+    </ul>
+  </section>
+
+  <section>
+    <h2>Skills</h2>
+    <dl>
+      {skills.map(({ area, items }) => (
+        <div class="skill">
+          <dt>{area}</dt>
+          <dd>{items}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .entry,
+  .skill {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, var(--measure));
+    gap: 0 2rem;
+    padding-block: 1.5rem;
+    scroll-margin-top: 1rem;
+  }
+
+  .entry + .entry,
+  .skill + .skill {
+    border-top: 1px solid var(--line);
+  }
+
+  .entry h2,
+  .entry h3 {
+    margin: 0;
+    font-size: 1.35rem;
+  }
+
+  .entry:target h2 {
+    color: var(--accent);
+  }
+
+  .entry p {
+    margin: 0;
+  }
+
+  .when {
+    padding-top: 0.2rem;
+  }
+
+  .entry .where {
+    margin-bottom: 0.6rem;
+    color: var(--accent);
+  }
+
+  .entry ul {
+    margin: 0;
+  }
+
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  .skill {
+    padding-block: 0.8rem;
+  }
+
+  dt {
+    font-weight: 600;
+  }
+
+  @media (max-width: 48rem) {
+    .entry,
+    .skill {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

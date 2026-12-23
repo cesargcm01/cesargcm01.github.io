@@ -1,0 +1,90 @@
+---
+import { getCollection, render } from 'astro:content';
+import ProjectFigure from '../../components/ProjectFigure.astro';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { title, summary, status, repo, demo, context, tools, figure } = project.data;
+const { Content } = await render(project);
+---
+
+<Base title={title} description={summary}>
+  <Fragment slot="banner">
+    <p><a href="/projects/">All projects</a></p>
+    <h1>{title}</h1>
+    <p class="intro">{summary}</p>
+    <p class="muted status">
+      {context ?? status}
+    </p>
+    {(demo || repo) && (
+      <p class="links">
+        {demo && <a class="button" href={demo}>Open the application</a>}
+        {repo && <a class="button outline" href={repo}>Source code</a>}
+      </p>
+    )}
+  </Fragment>
+  <div class="layout">
+  <article class="prose">
+    {tools && <p class="tools"><strong>Built with:</strong> {tools}</p>}
+    <Content />
+  </article>
+  {figure && <div class="figure"><ProjectFigure name={figure} /></div>}
+  </div>
+</Base>
+
+<style>
+  .intro {
+    margin-bottom: 0.75rem;
+  }
+
+  .status {
+    margin: 0;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1.5rem 0 0;
+  }
+
+  .status:last-child,
+  .links {
+    padding-bottom: 2.5rem;
+  }
+
+  .tools {
+    margin: 0 0 2rem;
+  }
+
+  .layout {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+  }
+
+  .figure {
+    order: -1;
+    max-width: var(--measure);
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 25rem;
+      gap: 3.5rem;
+      align-items: start;
+    }
+
+    .figure {
+      order: 0;
+      position: sticky;
+      top: 2rem;
+    }
+  }
+</style>

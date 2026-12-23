@@ -1,0 +1,105 @@
+{
+  "tested": 1567,
+  "failed": 104,
+  "mean": 6.64,
+  "weeks": [
+    {
+      "week": "2008-07-14",
+      "tested": 13,
+      "failed": 3,
+      "rate": 23.08,
+      "limit": 27.35
+    },
+    {
+      "week": "2008-07-21",
+      "tested": 21,
+      "failed": 2,
+      "rate": 9.52,
+      "limit": 22.93
+    },
+    {
+      "week": "2008-07-28",
+      "tested": 48,
+      "failed": 10,
+      "rate": 20.83,
+      "limit": 17.42
+    },
+    {
+      "week": "2008-08-04",
+      "tested": 108,
+      "failed": 14,
+      "rate": 12.96,
+      "limit": 13.82
+    },
+    {
+      "week": "2008-08-11",
+      "tested": 51,
+      "failed": 7,
+      "rate": 13.73,
+      "limit": 17.09
+    },
+    {
+      "week": "2008-08-18",
+      "tested": 208,
+      "failed": 22,
+      "rate": 10.58,
+      "limit": 11.81
+    },
+    {
+      "week": "2008-08-25",
+      "tested": 169,
+      "failed": 7,
+      "rate": 4.14,
+      "limit": 12.38
+    },
+    {
+      "week": "2008-09-01",
+      "tested": 133,
+      "failed": 2,
+      "rate": 1.5,
+      "limit": 13.11
+    },
+    {
+      "week": "2008-09-08",
+      "tested": 95,
+      "failed": 4,
+      "rate": 4.21,
+      "limit": 14.3
+    },
+    {
+      "week": "2008-09-15",
+      "tested": 154,
+      "failed": 5,
+      "rate": 3.25,
+      "limit": 12.65
+    },
+    {
+      "week": "2008-09-22",
+      "tested": 166,
+      "failed": 4,
+      "rate": 2.41,
+      "limit": 12.43
+    },
+    {
+      "week": "2008-09-29",
+      "tested": 169,
+      "failed": 15,
+      "rate": 8.88,
+      "limit": 12.38
+    },
+    {
+      "week": "2008-10-06",
+      "tested": 138,
+      "failed": 8,
+      "rate": 5.8,
+      "limit": 12.99
+    },
+    {
+      "week": "2008-10-13",
+      "tested": 94,
+      "failed": 1,
+      "rate": 1.06,
+      "limit": 14.34
+    }
+  ]
+}

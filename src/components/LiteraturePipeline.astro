@@ -1,0 +1,103 @@
+---
+/** Connector lines between two rows, as percentages of the width. */
+const connectors = {
+  one: [[50, 50]],
+  split: [[50, 25], [50, 75]],
+  join: [[25, 50], [75, 50]],
+  fan: [[50, 16.7], [50, 50], [50, 83.3]],
+};
+const paths = (kind: keyof typeof connectors) =>
+  connectors[kind].map(([from, to]) => `M${from} 0V50H${to}V100`);
+---
+
+<figure>
+  <div class="flow" role="img" aria-label="Pipeline diagram. Papers from OpenAlex and Semantic Scholar are cleaned and saved as JSONL. They then follow two paths: OpenAI embeddings, and entity extraction with GLiNER on a CPU. Both are stored in PostgreSQL with pgvector, which serves semantic search, a graph explorer and a LangGraph assistant.">
+    <div class="row">
+      <div class="box"><strong>Collect</strong><span>OpenAlex and Semantic Scholar APIs</span></div>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">{paths('one').map((d) => <path d={d} />)}</svg>
+    <div class="row">
+      <div class="box"><strong>Clean and deduplicate</strong><span>JSONL, 1,000 papers per file</span></div>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">{paths('split').map((d) => <path d={d} />)}</svg>
+    <div class="row two">
+      <div class="box model"><strong>Embed abstracts</strong><span>text-embedding-3-small</span></div>
+      <div class="box model"><strong>Extract entities</strong><span>GLiNER on a CPU</span></div>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">{paths('join').map((d) => <path d={d} />)}</svg>
+    <div class="row">
+      <div class="box store"><strong>PostgreSQL + pgvector</strong><span>Metadata, vectors and graph in one database</span></div>
+    </div>
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none">{paths('fan').map((d) => <path d={d} />)}</svg>
+    <div class="row three">
+      <div class="box"><strong>Search</strong><span>Vector similarity</span></div>
+      <div class="box"><strong>Explorer</strong><span>Graph, 1 and 2 hops</span></div>
+      <div class="box"><strong>Assistant</strong><span>LangGraph RAG</span></div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  .row {
+    display: grid;
+    justify-content: center;
+    grid-template-columns: minmax(0, 24rem);
+  }
+
+  .two {
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  .three {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+
+  .box {
+    display: flex;
+    flex-direction: column;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--surface);
+    font-size: 0.95rem;
+    line-height: 1.35;
+    text-align: center;
+  }
+
+  .box span {
+    color: var(--muted);
+  }
+
+  .model {
+    border-color: var(--accent);
+  }
+
+  .store {
+    border-color: var(--accent);
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .store span {
+    color: inherit;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 1.5rem;
+  }
+
+  path {
+    fill: none;
+    stroke: var(--muted);
+    stroke-width: 1.25;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

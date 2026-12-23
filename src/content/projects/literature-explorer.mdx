@@ -1,0 +1,86 @@
+---
+title: Exploring research papers with a knowledge graph and an AI assistant
+summary: An application for finding connections between AI and healthcare papers. It combines vector search, a knowledge graph and an assistant that cites its sources.
+context: Master's capstone, University of Arizona, 2026
+status: Complete
+order: 1
+tools: Python, PostgreSQL, pgvector, GLiNER, OpenAI embeddings, LangGraph, Streamlit, Docker, Azure Container Apps
+repo: https://github.com/CesarCastroMunoz/INFO698_Publications_Exploration
+demo: https://literature-exploration-app.bravesand-d2073e52.westus.azurecontainerapps.io
+figure: literature-pipeline
+showcase: knowledge-graph
+---
+
+import KnowledgeGraph from '../../components/KnowledgeGraph.astro';
+
+## The problem and its limits
+
+Keyword search finds papers that share words, but not papers that share a method or a disease. Showing those links means extracting concepts from each abstract and connecting them in a graph. The collection holds more than 760,000 papers.
+
+The limits shaped the design: no GPU, a small budget, and a system that one person could build and run.
+
+## How it works
+
+### Search
+
+A question is turned into a 512-dimension embedding and compared with every abstract. An HNSW index with cosine distance returns the ten closest papers.
+
+### Graph explorer
+
+The explorer starts from concepts. Each search term is matched to its five nearest concepts, and papers are ranked by how many of the terms they match. Searching for "cancer" and "machine learning" returned these ten papers:
+
+<KnowledgeGraph view="search" />
+
+### Related papers
+
+Selecting a paper opens its own graph, with its authors and concepts. Up to five related papers are added, ranked first by the exact concepts they share and then by similar ones. This is one paper from the search above:
+
+<KnowledgeGraph view="related" />
+
+Both graphs use results from the application in December 2026, redrawn for this page.
+
+## Decisions
+
+### A small local model instead of a large hosted one
+
+Sending every abstract to a hosted LLM would add cost with each paper and run into rate limits. GLiNER, a small extraction model, runs on an ordinary CPU with no cost per paper. OpenAI models are used only for embeddings and the assistant.
+
+*Trade-off:* concepts keep the wording of each paper, so synonyms can become separate nodes.
+
+### PostgreSQL instead of a graph database
+
+Neo4j is faster for deep graph queries, but this application never goes past two hops. PostgreSQL with pgvector keeps metadata, vectors and graph edges in one database, with nothing to synchronize.
+
+*Trade-off:* the graph queries are more complex SQL.
+
+### A graph with limits
+
+Without limits, the graph becomes too dense to read. Each paper keeps at most seven concepts, with medical conditions first. A relationship needs 0.75 confidence, or it is stored only as a mention. The two-hop view adds at most five papers.
+
+### Checks around the language model
+
+The assistant is a four-step LangGraph workflow: clarify the question, check the topic, retrieve abstracts, answer. Off-topic questions and requests for medical advice stop before retrieval. The model only cites by number. Code then adds the title, authors and DOI from the database, so those details are never generated.
+
+### Pay only when it is used
+
+The application runs on Azure Container Apps and shuts down when idle.
+
+*Trade-off:* the first visit can take 20 seconds or more to load.
+
+## Results
+
+The tests were small and graded by hand.
+
+| Test | Result |
+| --- | --- |
+| Search, 10 queries | All top 10 results at least partly relevant |
+| Graph relevance, 6 cases | 91.7% |
+| Graph readability, 6 cases | 50%, below the 90% target |
+| Assistant topic check, 21 prompts | 21 correct |
+| Assistant answers, 11 checked | No unsupported claims found |
+
+Readability is the weak point. Dense graphs still need dragging and zooming, and Streamlit limits what can be done about it.
+
+## Next steps
+
+Group synonyms using a medical vocabulary such as UMLS or SNOMED CT, and move the graph to a dedicated visualization library.

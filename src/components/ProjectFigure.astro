@@ -1,0 +1,13 @@
+---
+import FailureRateChart from './FailureRateChart.astro';
+import LiteraturePipeline from './LiteraturePipeline.astro';
+
+interface Props {
+  name: 'failure-rate' | 'literature-pipeline';
+}
+
+const { name } = Astro.props;
+---
+
+{name === 'failure-rate' && <FailureRateChart />}
+{name === 'literature-pipeline' && <LiteraturePipeline />}

@@ -1,20 +1,52 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+# cesargcm01.github.io
 
-# Run and deploy your AI Studio app
+Professional website of Cesar Castro, live at <https://cesargcm01.github.io>.
 
-This contains everything you need to run your app locally.
+Built with [Astro](https://astro.build) and plain CSS. The output is static HTML, hosted on GitHub Pages.
 
-View your app in AI Studio: https://ai.studio/apps/e5802496-2860-4652-b5dc-ebd1a5cd5f79
+## Run it locally
 
-## Run Locally
+Requires Node.js 22.23.4 or newer.
 
-**Prerequisites:**  Node.js
+```sh
+npm install
+npm run dev       # local site with live reload
+npm run build     # type-check, then write the site to dist/
+npm run preview   # serve the built site
+```
 
+## Edit the content
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+| To change | Edit |
+| --- | --- |
+| Name, links, areas of work, jobs, education, skills | `src/data/profile.ts` |
+| Home page text | `src/pages/index.astro` |
+| Projects | `src/content/projects/` (`.md`, or `.mdx` to place components in the text) |
+| Colors, fonts, spacing | `src/styles/global.css` |
+| Photo | `src/assets/profile.jpg` |
+| Failure-rate chart data | Run `python scripts/secom_weekly_failures.py <folder with secom_labels.data>` |
+
+### Add a project
+
+Create `src/content/projects/my-project.md`. The file name becomes the address: `/projects/my-project/`.
+
+```md
+---
+title: Project title
+summary: One or two sentences for the project list.
+status: In progress
+order: 3
+context: Where or when it was done
+tools: Python, PostgreSQL
+repo: https://github.com/cesargcm01/my-project
+demo: https://example.com
+---
+
+The write-up, in Markdown.
+```
+
+`status` is `In progress` or `Complete`. `context`, `tools`, `repo` and `demo` are optional. Lower `order` values are listed first.
+
+## Publishing
+
+Every push to `main` builds and publishes the site through `.github/workflows/deploy.yml`.

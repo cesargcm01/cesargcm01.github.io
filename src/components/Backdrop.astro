@@ -1,0 +1,120 @@
+---
+const WIDTH = 1600;
+const HEIGHT = 700;
+const ROWS = 26;
+const COLS = 60;
+
+// A response surface: two peaks and a valley, drawn in perspective.
+const surface = (u: number, v: number) =>
+  1.0 * Math.exp(-((u + 0.75) ** 2 / 0.12 + (v - 0.45) ** 2 / 0.05)) +
+  1.35 * Math.exp(-((u - 0.7) ** 2 / 0.16 + (v - 0.6) ** 2 / 0.06)) -
+  0.45 * Math.exp(-((u + 0.02) ** 2 / 0.1 + (v - 0.35) ** 2 / 0.05)) +
+  0.07 * Math.sin(u * 7 + v * 5);
+
+const point = (row: number, col: number) => {
+  const u = (col / COLS) * 4 - 2;
+  const v = row / ROWS;
+  const scale = 1 / (0.62 + v * 1.5);
+  return {
+    x: WIDTH / 2 + u * 560 * scale,
+    y: 250 + 300 * scale - surface(u, v) * 150 * scale,
+  };
+};
+const toPath = (points: { x: number; y: number }[]) =>
+  points.map(({ x, y }, i) => `${i ? 'L' : 'M'}${x.toFixed(0)} ${y.toFixed(0)}`).join('');
+const range = (n: number) => Array.from({ length: n + 1 }, (_, i) => i);
+
+const rows = range(ROWS).map((row) => ({
+  d: toPath(range(COLS).map((col) => point(row, col))),
+  opacity: (0.5 - (row / ROWS) * 0.36).toFixed(2),
+}));
+const columns = range(COLS).map((col) => toPath(range(ROWS).map((row) => point(row, col))));
+
+// Seeded so the picture is identical on every build.
+let seed = 29;
+const random = () => {
+  seed = (seed * 16807) % 2147483647;
+  return seed / 2147483647;
+};
+
+const nodes = Array.from({ length: 64 }, () => ({
+  x: random() * WIDTH,
+  y: 10 + random() * 400,
+  r: 1.4 + random() * 2.4,
+}));
+const links = nodes.flatMap((a, i) =>
+  nodes
+    .slice(i + 1)
+    .map((b) => ({ a, b, distance: Math.hypot(a.x - b.x, a.y - b.y) }))
+    .filter(({ distance }) => distance < 150),
+);
+---
+
+<div class="backdrop" aria-hidden="true">
+  <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} preserveAspectRatio="xMidYMax slice">
+    <defs>
+      <linearGradient id="mesh" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#4f8dff"></stop>
+        <stop offset="0.55" stop-color="#5ab4ff"></stop>
+        <stop offset="1" stop-color="#8f8cff"></stop>
+      </linearGradient>
+    </defs>
+    <g class="network">
+      {links.map(({ a, b, distance }) => (
+        <line
+          x1={a.x.toFixed(0)}
+          y1={a.y.toFixed(0)}
+          x2={b.x.toFixed(0)}
+          y2={b.y.toFixed(0)}
+          opacity={(0.34 * (1 - distance / 170)).toFixed(2)}
+        />
+      ))}
+      {nodes.map(({ x, y, r }) => <circle cx={x.toFixed(0)} cy={y.toFixed(0)} r={r.toFixed(1)} />)}
+    </g>
+    <g class="mesh">
+      {rows.map(({ d, opacity }) => <path d={d} opacity={opacity} />)}
+      {columns.map((d) => <path d={d} opacity="0.2" />)}
+    </g>
+  </svg>
+</div>
+
+<style>
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(60% 80% at 78% 42%, rgb(47 107 232 / 0.5), transparent 70%),
+      radial-gradient(50% 70% at 8% 100%, rgb(74 63 190 / 0.45), transparent 70%);
+    mask-image: linear-gradient(transparent, #000 22%);
+  }
+
+  /* Softens the lines behind the intro text. */
+  .backdrop::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(42% 55% at 25% 48%, rgb(12 32 82 / 0.8), transparent);
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .mesh path {
+    fill: none;
+    stroke: url(#mesh);
+    stroke-width: 1;
+  }
+
+  .network line {
+    stroke: #a9ccff;
+  }
+
+  .network circle {
+    fill: #b9d6ff;
+    opacity: 0.55;
+  }
+</style>

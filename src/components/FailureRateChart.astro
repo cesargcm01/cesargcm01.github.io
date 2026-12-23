@@ -1,0 +1,182 @@
+---
+import data from '../data/secom-weekly.json';
+
+const { weeks, mean, tested } = data;
+const Y_MAX = 30;
+const yTicks = [0, 10, 20, 30];
+
+const x = (i: number) => ((i + 0.5) / weeks.length) * 100;
+const y = (rate: number) => 100 - (rate / Y_MAX) * 100;
+const line = weeks.map(({ rate }, i) => `${i ? 'L' : 'M'}${x(i).toFixed(2)} ${y(rate).toFixed(2)}`).join('');
+const limit = weeks
+  .map((week, i) => {
+    const left = (i / weeks.length) * 100;
+    const right = ((i + 1) / weeks.length) * 100;
+    return `${i ? 'L' : 'M'}${left.toFixed(2)} ${y(week.limit).toFixed(2)}H${right.toFixed(2)}`;
+  })
+  .join('');
+
+const day = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const label = (week: string) => day.format(new Date(`${week}T00:00:00Z`));
+---
+
+<figure>
+  <p class="title">Weekly failure rate, with control limit</p>
+  <div class="plot">
+    <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Control chart of weekly failure rate. It is above 9 percent in each of the first six weeks and crosses the control limit once. It then stays below 5 percent for five weeks, rises to 9 percent, and falls to 1 percent.">
+      {yTicks.map((tick) => <line class="grid" x1="0" x2="100" y1={y(tick)} y2={y(tick)} />)}
+      <line class="mean" x1="0" x2="100" y1={y(mean)} y2={y(mean)} />
+      <path class="limit" d={limit} />
+      <path class="rate" d={line} />
+    </svg>
+    {weeks.map((week, i) => (
+      <span
+        class:list={['dot', { out: week.rate > week.limit }]}
+        style={`left:${x(i)}%;top:${y(week.rate)}%`}
+        title={`Week of ${label(week.week)}: ${week.failed} of ${week.tested} failed (${week.rate.toFixed(1)}%)`}
+      />
+    ))}
+    {yTicks.map((tick) => <span class="y" style={`top:${y(tick)}%`} aria-hidden="true">{tick}%</span>)}
+    {weeks.map((week, i) => i % 3 === 0 && (
+      <span class="x" style={`left:${x(i)}%`} aria-hidden="true">{label(week.week)}</span>
+    ))}
+  </div>
+  <p class="legend" aria-hidden="true">
+    <span class="key rate-key">Failure rate</span>
+    <span class="key limit-key">Upper limit (3 sigma)</span>
+    <span class="key mean-key">Average, {mean.toFixed(1)}%</span>
+    <span class="key out-key">Out of control</span>
+  </p>
+  <figcaption>
+    SECOM dataset, {tested.toLocaleString('en-US')} units tested July to October 2008. The limit moves
+    because each week has a different number of units.
+  </figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  .title {
+    margin: 0 0 1.25rem;
+    font-weight: 600;
+  }
+
+  .plot {
+    position: relative;
+    height: 17rem;
+    margin: 0 0 2.25rem 2.75rem;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .grid,
+  .mean,
+  .limit,
+  .rate {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .grid {
+    stroke: var(--line);
+  }
+
+  .mean {
+    stroke: var(--muted);
+    stroke-dasharray: 2 4;
+    stroke-width: 1.5;
+  }
+
+  .limit {
+    stroke: var(--signal);
+    stroke-dasharray: 7 4;
+    stroke-width: 1.5;
+  }
+
+  .rate {
+    stroke: var(--accent);
+    stroke-width: 2.5;
+  }
+
+  .dot {
+    position: absolute;
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--accent);
+    translate: -50% -50%;
+  }
+
+  .dot.out {
+    width: 1rem;
+    height: 1rem;
+    background: var(--signal);
+  }
+
+  .x,
+  .y {
+    position: absolute;
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .x {
+    top: calc(100% + 0.7rem);
+    translate: -50% 0;
+  }
+
+  .y {
+    right: calc(100% + 0.6rem);
+    translate: 0 -50%;
+  }
+
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+  }
+
+  .key::before {
+    content: '';
+    display: inline-block;
+    width: 1.4rem;
+    margin-right: 0.5rem;
+    border-top: 2.5px solid var(--accent);
+    vertical-align: 0.25em;
+  }
+
+  .limit-key::before {
+    border-top: 2px dashed var(--signal);
+  }
+
+  .mean-key::before {
+    border-top: 2px dotted var(--muted);
+  }
+
+  .out-key::before {
+    width: 0.8rem;
+    height: 0.8rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--signal);
+    vertical-align: -0.05em;
+  }
+
+  figcaption {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,246 @@
+---
+type Point = [number, number, number];
+type Box = { x: number; y: number; z: number; w: number; d: number; h: number };
+
+const SCALE = 12;
+const WIDTH = 13;
+const DEPTH = 10;
+const MODEL_Z = 9.5;
+const RISK_Z = 19;
+const HOTSPOT = { x: 9.9, y: 6.6 };
+
+const project = ([x, y, z]: Point): [number, number] => [
+  (x - y) * Math.cos(Math.PI / 6) * SCALE,
+  ((x + y) / 2 - z) * SCALE,
+];
+const polygon = (points: Point[]) =>
+  points.map((point) => project(point).map((n) => n.toFixed(1)).join(',')).join(' ');
+const faces = ({ x, y, z, w, d, h }: Box) => ({
+  top: polygon([[x, y, z + h], [x + w, y, z + h], [x + w, y + d, z + h], [x, y + d, z + h]]),
+  left: polygon([[x, y + d, z], [x + w, y + d, z], [x + w, y + d, z + h], [x, y + d, z + h]]),
+  right: polygon([[x + w, y, z], [x + w, y + d, z], [x + w, y + d, z + h], [x + w, y, z + h]]),
+});
+const plane = (z: number) => polygon([[0, 0, z], [WIDTH, 0, z], [WIDTH, DEPTH, z], [0, DEPTH, z]]);
+const segment = (from: Point, to: Point) => {
+  const [x1, y1] = project(from);
+  const [x2, y2] = project(to);
+  return { x1: x1.toFixed(1), y1: y1.toFixed(1), x2: x2.toFixed(1), y2: y2.toFixed(1) };
+};
+
+// Layer 1: the package, the source of the data.
+const substrate: Box = { x: 0, y: 0, z: 0, w: WIDTH, d: DEPTH, h: 0.6 };
+const memory = (x: number, y: number) => ({ kind: 'memory', x, y, z: 0.6, w: 2, d: 3.7, h: 0.9 });
+const compute = (x: number) => ({ kind: 'compute', x, y: 1, z: 0.6, w: 3.2, d: 8, h: 0.7 });
+const dies = [
+  memory(0.8, 1), memory(0.8, 5.3), compute(3.1), compute(6.6), memory(10.1, 1), memory(10.1, 5.3),
+];
+
+// Layer 2: a small neural network.
+const layers = [5, 7, 7, 4].map((count, i) => {
+  const spacing = 8.4 / 7;
+  return Array.from({ length: count }, (_, n): Point => [
+    1.7 + i * 3.2,
+    DEPTH / 2 + (n - (count - 1) / 2) * spacing,
+    MODEL_Z,
+  ]);
+});
+const edges = layers.slice(1).flatMap((layer, i) =>
+  layers[i].flatMap((from, a) =>
+    layer.map((to, b) => ({ ...segment(from, to), opacity: (0.14 + ((a * 5 + b * 3 + i) % 7) * 0.065).toFixed(2) })),
+  ),
+);
+
+// Data rises from the package into the inputs, and from the outputs into the risk map.
+const flows = [
+  ...layers[0].map(([x, y]) => segment([x, y, 1.5], [x, y, MODEL_Z])),
+  ...layers[3].map(([x, y]) => segment([x, y, MODEL_Z], [x, y, RISK_Z])),
+];
+
+// Layer 3: predicted risk by position, drawn back to front.
+const risk = (x: number, y: number) =>
+  Math.exp(-((x - HOTSPOT.x) ** 2 + (y - HOTSPOT.y) ** 2) / 3) +
+  0.32 * Math.exp(-((x - 3) ** 2 + (y - 3.5) ** 2) / 4) +
+  0.05 * (1 + Math.sin(x * 2.3 + y * 1.7));
+
+const stops = [[62, 116, 214], [150, 205, 255], [255, 205, 110], [242, 150, 45]];
+const color = (value: number, shade: number) => {
+  const position = Math.min(0.999, value) * (stops.length - 1);
+  const i = Math.floor(position);
+  const rgb = stops[i].map((c, k) => Math.round((c + (stops[i + 1][k] - c) * (position - i)) * shade));
+  return `rgb(${rgb.join(' ')})`;
+};
+const bars = Array.from({ length: WIDTH * DEPTH }, (_, i) => {
+  const x = i % WIDTH;
+  const y = Math.floor(i / WIDTH);
+  const value = Math.min(1, risk(x + 0.5, y + 0.5));
+  return { ...faces({ x: x + 0.09, y: y + 0.09, z: RISK_Z, w: 0.82, d: 0.82, h: 0.15 + value * 3 }), value };
+});
+
+const trace = segment([HOTSPOT.x, HOTSPOT.y, 1.5], [HOTSPOT.x, HOTSPOT.y, RISK_Z]);
+const [spotX, spotY] = project([HOTSPOT.x, HOTSPOT.y, 1.5]);
+
+const labels = [
+  { lines: ['Predicted', 'defect risk'], z: RISK_Z },
+  { lines: ['Machine learning', 'model'], z: MODEL_Z },
+  { lines: ['Process and', 'inspection data'], z: 0.3 },
+].map(({ lines, z }) => ({ lines, y: project([WIDTH, 0, z])[1] }));
+---
+
+<figure>
+  <svg viewBox="-110 -248 396 400" role="img" aria-label="Illustration in three layers. Process and inspection data from a semiconductor package feeds a machine learning model, which produces a map of predicted defect risk. The highest-risk area is traced back to its location on the package.">
+    {[substrate].map((box) => {
+      const f = faces(box);
+      return (
+        <g class="substrate">
+          <polygon class="left" points={f.left} />
+          <polygon class="right" points={f.right} />
+          <polygon class="top" points={f.top} />
+        </g>
+      );
+    })}
+    {dies.map((die) => {
+      const f = faces(die);
+      return (
+        <g class={die.kind}>
+          <polygon class="left" points={f.left} />
+          <polygon class="right" points={f.right} />
+          <polygon class="top" points={f.top} />
+        </g>
+      );
+    })}
+    <ellipse class="spot" cx={spotX} cy={spotY} rx="15" ry="8.5" />
+    <ellipse class="spot-center" cx={spotX} cy={spotY} rx="4" ry="2.4" />
+
+    {flows.slice(0, layers[0].length).map((line) => <line class="flow" {...line} />)}
+
+    <polygon class="plane" points={plane(MODEL_Z)} />
+    {edges.map(({ opacity, ...line }) => <line class="edge" {...line} opacity={opacity} />)}
+    {layers.flat().map((node) => {
+      const [cx, cy] = project(node);
+      return <circle class="node" cx={cx.toFixed(1)} cy={cy.toFixed(1)} r="4" />;
+    })}
+
+    {flows.slice(layers[0].length).map((line) => <line class="flow" {...line} />)}
+    <line class="trace" {...trace} />
+
+    <polygon class="plane" points={plane(RISK_Z)} />
+    {bars.map(({ top, left, right, value }) => (
+      <g>
+        <polygon points={left} fill={color(value, 0.72)} />
+        <polygon points={right} fill={color(value, 0.56)} />
+        <polygon points={top} fill={color(value, 1)} />
+      </g>
+    ))}
+
+    {labels.map(({ lines, y }) => (
+      <g class="label">
+        <line x1="140" x2="160" y1={y} y2={y} />
+        <text y={y - 3}>
+          {lines.map((text, i) => <tspan x="167" dy={i ? 17 : 0}>{text}</tspan>)}
+        </text>
+      </g>
+    ))}
+  </svg>
+  <figcaption>Illustration only, not real data.</figcaption>
+</figure>
+
+<style>
+  figure {
+    margin: 0;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .substrate polygon,
+  .memory polygon,
+  .compute polygon {
+    stroke: #0a1c47;
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+  }
+
+  .substrate .top { fill: #24509e; }
+  .substrate .left { fill: #193b7a; }
+  .substrate .right { fill: #132f64; }
+
+  .compute .top { fill: #6ea6ea; }
+  .compute .left { fill: #477fc6; }
+  .compute .right { fill: #3566a6; }
+
+  .memory .top { fill: #b9c7df; }
+  .memory .left { fill: #8799b9; }
+  .memory .right { fill: #6d80a2; }
+
+  .plane {
+    fill: rgb(20 48 116 / 0.72);
+    stroke: #7fb0f5;
+    stroke-width: 1;
+  }
+
+  .edge {
+    stroke: #a9d0ff;
+    stroke-width: 0.9;
+  }
+
+  .node {
+    fill: #dcebff;
+    stroke: #3f7fe0;
+    stroke-width: 1.5;
+  }
+
+  .flow {
+    stroke: #8fc2ff;
+    stroke-width: 1.4;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+    opacity: 0.85;
+  }
+
+  .trace {
+    stroke: #f7ae45;
+    stroke-width: 1.6;
+    stroke-dasharray: 5 4;
+  }
+
+  .spot {
+    fill: rgb(247 174 69 / 0.28);
+    stroke: #f7ae45;
+    stroke-width: 1.6;
+  }
+
+  .spot-center {
+    fill: #f7ae45;
+  }
+
+  .label line {
+    stroke: #c4d8f7;
+  }
+
+  .label text {
+    fill: #eaf1fd;
+    font-size: 14.5px;
+  }
+
+  figcaption {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .flow {
+      animation: rise 1.6s linear infinite;
+    }
+
+    @keyframes rise {
+      to {
+        stroke-dashoffset: -16;
+      }
+    }
+  }
+</style>
